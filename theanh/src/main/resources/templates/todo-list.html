@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TO-DO LIST MANAGEMENT</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .header-banner {
+            background: linear-gradient(90deg, #0288d1 0%, #03a9f4 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .container-main {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        .page-title {
+            color: #0288d1;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .section-title {
+            background: #e1f5fe;
+            padding: 10px 15px;
+            border-left: 4px solid #0288d1;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #01579b;
+        }
+        .table thead {
+            background: #0288d1;
+            color: white;
+        }
+        .btn-primary {
+            background: #0288d1;
+            border: none;
+        }
+        .btn-primary:hover {
+            background: #0277bd;
+        }
+        .btn-success {
+            background: #00897b;
+            border: none;
+        }
+        .btn-danger {
+            background: #e53935;
+            border: none;
+        }
+        .badge-pending {
+            background: #ff9800;
+        }
+        .badge-completed {
+            background: #4caf50;
+        }
+        .footer-banner {
+            background: linear-gradient(90deg, #0288d1 0%, #03a9f4 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-banner">
+        BÀI TẬP CÁ NHÂN
+    </div>
+
+    <div class="container">
+        <div class="container-main">
+            <h2 class="page-title">TO-DO LIST MANAGEMENT</h2>
+            
+            <!-- Add New Todo Button -->
+            <div class="text-end mb-3">
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTodoModal">
+                    <i class="bi bi-plus-circle"></i> Thêm công việc
+                </button>
+            </div>
+
+            <!-- Todo List Section -->
+            <div class="section-title">
+                Danh sách công việc
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;">ID</th>
+                            <th style="width: 25%;">Tiêu đề</th>
+                            <th style="width: 35%;">Mô tả</th>
+                            <th style="width: 15%;">Trạng thái</th>
+                            <th style="width: 20%;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="todo : ${todos}">
+                            <td th:text="${todo.id}">1</td>
+                            <td th:text="${todo.title}">Title</td>
+                            <td th:text="${todo.description}">Description</td>
+                            <td>
+                                <span th:class="${todo.status == 'Completed' ? 'badge badge-completed' : 'badge badge-pending'}" 
+                                      th:text="${todo.status}">Status</span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-success" 
+                                        th:onclick="'editTodo(' + ${todo.id} + ')'"
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#editTodoModal">
+                                    <i class="bi bi-pencil"></i> Sửa
+                                </button>
+                                <a th:href="@{/todos/delete/{id}(id=${todo.id})}" 
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Bạn có chắc muốn xóa công việc này?')">
+                                    <i class="bi bi-trash"></i> Xóa
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(todos)}">
+                            <td colspan="5" class="text-center text-muted">Chưa có công việc nào</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-banner">
+        TƯ DUY - ĐẠO ĐỨC - SÁNG TẠO
+    </div>
+
+    <!-- Add Todo Modal -->
+    <div class="modal fade" id="addTodoModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background: #0288d1; color: white;">
+                    <h5 class="modal-title">Thêm công việc mới</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/todos/add}" method="post">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Tiêu đề</label>
+                            <input type="text" class="form-control" name="title" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mô tả</label>
+                            <textarea class="form-control" name="description" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Trạng thái</label>
+                            <select class="form-select" name="status">
+                                <option value="Pending">Pending</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary">Thêm</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Todo Modal -->
+    <div class="modal fade" id="editTodoModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background: #00897b; color: white;">
+                    <h5 class="modal-title">Sửa công việc</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editForm" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" id="editId" name="id">
+                        <div class="mb-3">
+                            <label class="form-label">Tiêu đề</label>
+                            <input type="text" class="form-control" id="editTitle" name="title" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mô tả</label>
+                            <textarea class="form-control" id="editDescription" name="description" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Trạng thái</label>
+                            <select class="form-select" id="editStatus" name="status">
+                                <option value="Pending">Pending</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-success">Cập nhật</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function editTodo(id) {
+            fetch('/todos/edit/' + id)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('editId').value = data.id;
+                    document.getElementById('editTitle').value = data.title;
+                    document.getElementById('editDescription').value = data.description;
+                    document.getElementById('editStatus').value = data.status;
+                    document.getElementById('editForm').action = '/todos/update/' + data.id;
+                });
+        }
+    </script>
+</body>
+</html>
